@@ -2,11 +2,12 @@ from ultralytics import YOLO
 from PIL import Image
 import io
 
+
 class FoodDetection:
 
     # 모델 초기화
     def __init__ (self):
-        self.model = YOLO('yolov8n.pt') 
+        self.model = YOLO('../models/best.pt') 
 
     # 이름, 정확도, 박스 위치를 반환한다.
     def food_detect(self, image_bytes):
