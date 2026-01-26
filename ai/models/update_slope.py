@@ -1,17 +1,18 @@
 import pandas as pd
 import numpy as np
 from datetime import timedelta
-from settings.schema import GlucoseData, EventData # 타입 힌트용
+from settings.schema import GlucoseData, EventData 
 
 class SlopeCalculator:
     def __init__(self, alpha=0.3):
+        """
+        alpha: 이동 평균 가중치 (0~1). 
+               기본값 0.3 (새로운 측정값 30%, 기존값 70% 반영)
+        """
         self.alpha = alpha
 
-    # [수정됨] 파일 경로 대신 리스트 객체를 받습니다.
     def preprocess_from_list(self, glucose_list: list, event_list: list):
-        
         # 1. Pydantic 모델 리스트 -> Pandas DataFrame 변환
-        # (dict 형태로 변환하여 DataFrame 생성)
         bg_df = pd.DataFrame([data.model_dump() for data in glucose_list])
         events_df = pd.DataFrame([data.model_dump() for data in event_list])
 
@@ -19,14 +20,94 @@ class SlopeCalculator:
         if bg_df.empty or events_df.empty:
             return pd.DataFrame(), pd.DataFrame()
 
-        # 3. 시간 형식 변환 (Pydantic이 datetime으로 줬지만, pandas 호환성을 위해 확실히 처리)
+        # 3. 시간 형식 변환 및 정렬
         bg_df['measured_at'] = pd.to_datetime(bg_df['measured_at'])
         events_df['measured_at'] = pd.to_datetime(events_df['measured_at'])
 
-        # 4. 시간순 정렬
         bg_df = bg_df.sort_values('measured_at').reset_index(drop=True)
         events_df = events_df.sort_values('measured_at').reset_index(drop=True)
 
         return bg_df, events_df
 
-    # ... (calculate_daily_measured_slopes 등 나머지 로직은 그대로 유지!) ...
+    def calculate_daily_measured_slopes(self, bg_df, events_df):
+        """
+        하루치 데이터(DataFrame)에서 식사 이벤트들을 찾아 실제 상승/하강 기울기 평균을 구함
+        """
+        # 탄수화물(식사) 이벤트만 필터링 (event_type이 'carbs'인 것)
+        # 만약 실제 데이터의 event_type이 다르다면 수정 필요 (예: 'meal', 'food' 등)
+        if 'event_type' not in events_df.columns:
+             return None, None
+             
+        meal_events = events_df[events_df['event_type'] == 'carbs']
+        
+        if meal_events.empty:
+            return None, None
+
+        rise_slopes = []
+        decay_slopes = []
+
+        for _, event in meal_events.iterrows():
+            start_time = event['measured_at']
+            # 식사 후 3시간(180분) 동안의 데이터만 확인
+            end_window = start_time + timedelta(minutes=180)
+            
+            # 해당 구간 혈당 데이터 자르기
+            mask = (bg_df['measured_at'] >= start_time) & (bg_df['measured_at'] <= end_window)
+            window_df = bg_df.loc[mask]
+
+            if window_df.empty or len(window_df) < 5: 
+                continue
+
+            # --- [상승 기울기 계산] ---
+            # 시작점 ~ 피크(최고점)
+            start_bg = window_df.iloc[0]['value']
+            peak_idx = window_df['value'].idxmax()
+            peak_row = window_df.loc[peak_idx]
+            peak_bg = peak_row['value']
+            peak_time = peak_row['measured_at']
+
+            time_diff_rise = (peak_time - start_time).total_seconds() / 60.0 # 분 단위
+
+            # 10분 이상 상승했고, 피크가 시작점보다 높을 때만 유효
+            if time_diff_rise > 10 and peak_bg > start_bg:
+                measured_rise = (peak_bg - start_bg) / time_diff_rise
+                rise_slopes.append(measured_rise)
+
+            # --- [하강 기울기 계산] ---
+            # 피크 ~ 구간 끝
+            if len(window_df.loc[peak_idx:]) > 2:
+                decay_window = window_df.loc[peak_idx:]
+                end_row = decay_window.iloc[-1]
+                end_bg = end_row['value']
+                end_time = end_row['measured_at']
+
+                time_diff_decay = (end_time - peak_time).total_seconds() / 60.0
+
+                if time_diff_decay > 20:
+                    measured_decay = (peak_bg - end_bg) / time_diff_decay
+                    # 하강했으면(양수) 리스트에 추가
+                    if measured_decay > 0: 
+                        decay_slopes.append(measured_decay)
+
+        # 평균값 계산 (데이터가 없으면 None)
+        avg_rise = np.mean(rise_slopes) if rise_slopes else None
+        avg_decay = np.mean(decay_slopes) if decay_slopes else None
+
+        return avg_rise, avg_decay
+
+    def apply_moving_average(self, old_val, new_measured_val):
+        """
+        지수 이동 평균 (Exponential Moving Average) 적용
+        New = α * Measured + (1 - α) * Old
+        """
+        # 오늘 측정된 데이터가 없으면 기존 값 유지
+        if new_measured_val is None:
+            return old_val
+        
+        # 새로운 값 계산
+        updated_val = (self.alpha * new_measured_val) + ((1 - self.alpha) * old_val)
+        
+        return round(updated_val, 4) # 소수점 4자리까지 반환
+
+# 인스턴스 생성 (외부에서 import해서 사용)
+slope_calculator = SlopeCalculator(alpha=0.3)
