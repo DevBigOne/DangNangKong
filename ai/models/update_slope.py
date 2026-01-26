@@ -30,9 +30,6 @@ class SlopeCalculator:
         return bg_df, events_df
 
     def calculate_daily_measured_slopes(self, bg_df, events_df):
-        """
-        하루치 데이터(DataFrame)에서 식사 이벤트들을 찾아 실제 상승/하강 기울기 평균을 구함
-        """
         # 탄수화물(식사) 이벤트만 필터링 (event_type이 'carbs'인 것)
         # 만약 실제 데이터의 event_type이 다르다면 수정 필요 (예: 'meal', 'food' 등)
         if 'event_type' not in events_df.columns:
@@ -96,10 +93,6 @@ class SlopeCalculator:
         return avg_rise, avg_decay
 
     def apply_moving_average(self, old_val, new_measured_val):
-        """
-        지수 이동 평균 (Exponential Moving Average) 적용
-        New = α * Measured + (1 - α) * Old
-        """
         # 오늘 측정된 데이터가 없으면 기존 값 유지
         if new_measured_val is None:
             return old_val
