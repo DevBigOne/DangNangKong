@@ -1,5 +1,5 @@
 from fastapi import FastAPI, File, UploadFile
-from schemas import InfoRequest, LearningRequest
+from settings.schema import InfoRequest, LearningRequest
 from services.food_detection import food
 from services.glucose_prediction import glucose_pred
 from services.update_hyperparameter import parameter_update
