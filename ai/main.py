@@ -27,5 +27,5 @@ def predictions(data: InfoRequest) -> dict:
 # 3. 개인의 가중치 업데이트
 @app.post("/api/v1/learning/events")
 def learning(data: LearningRequest) -> dict:
-    result = parameter_update.update(res=data.insulin_resistance, cof=data.coefficient_factor)
-    return {"result": result} # insulin Sensitivity, Correction Factor 
+    result = parameter_update.update(data)
+    return {"result": result}
