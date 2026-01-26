@@ -10,8 +10,9 @@
 
 ## services
 1. food_detection.py
-- 입력: 이미지 파일
-    - 음식 예측하여 결과값 반환 (음식 이름, 확신도, 음식의 위치를 선으로 나타내고 싶다면?)
+- 입력: 이미지 파일 (parameter name : "file")
+
+- 음식 예측하여 결과값 반환 (음식 이름, 확신도, 음식의 위치를 선으로 나타내고 싶다면?)
     > "result": {
         "food_name": food_name,
         "confidence": round(confidence, 2),
@@ -25,8 +26,27 @@
 
 2. glucose_prediction.py
 - 입력: 환자데이터와 음식 데이터
-    - 혈당값 예측하여 결과 25개의 원소를 가진 배열 반환
-    > {"result": [0, 1, ...25]}
+- 입력할 때 input.json처럼 patient와 meal을 구분하여 json을 넣을 필요 없이 그냥 한번에 넣으면 된다.
+> {
+    "carbs": 70,
+    "protein": 30,
+    "fat": 15,
+    "fiber": 2,
+    "sodium": 800,
+    "meal_order": "veggie_protein_first",
+    "exercise_intensity": "low",
+    "weight_kg": 85,
+    "height_cm": 170,
+    "sys_bg": 130,
+    "sys_bp": 145,
+    "fasting_hours": 10,
+    "trend_slope_up": 1.8,
+    "trend_slope_down": 0,
+    "is_t2d": true
+}
+
+- 혈당값 예측하여 결과 25개의 원소를 가진 배열 반환 (0~120min, 5분 간격, 25개 원소)
+    > {"result": [0, 1, ...24]}
 
 3. update_hyperparameter.py
 - 사용자의 혈당 상승 기울기 학습
