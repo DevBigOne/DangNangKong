@@ -1,5 +1,5 @@
 import numpy as np
-from fastapi.settings.schemas import InfoRequest
+from settings.schema import InfoRequest
 
 # models 폴더에 있는 파일로부터 클래스와 함수를 가져옵니다.
 # (파일 이름이나 경로가 프로젝트 구조에 맞는지 확인하세요)

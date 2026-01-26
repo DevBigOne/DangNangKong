@@ -28,4 +28,4 @@ def predictions(data: InfoRequest) -> dict:
 @app.post("/api/v1/learning/events")
 def learning(data: LearningRequest) -> dict:
     result = parameter_update.update(res=data.insulin_resistance, cof=data.coefficient_factor)
-    return {"result": result} # insulin Sensitivity, Correction Factor
+    return {"result": result} # insulin Sensitivity, Correction Factor 
