@@ -12,4 +12,4 @@ class ParameterUpdate:
         parameter = [res, cof]
         return parameter
 
-parameter_u = ParameterUpdate()
+parameter_update = ParameterUpdate()
