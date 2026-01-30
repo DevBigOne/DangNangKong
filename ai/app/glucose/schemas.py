@@ -1,39 +1,51 @@
 from pydantic import BaseModel
-from typing import List, Optional
+from typing import List, Optional, Any
 
-# 1. InfoRequest (프론트에서 이 모양으로 JSON을 보내야 함!)
-class InfoRequest(BaseModel):
-    # --- [기존 데이터] ---
-    glucose: float
-    carbs_in: float
-    insulin_in: float
-    hour: float
-    hour_sin: float
-    hour_cos: float
-    COB: float
-    IOB: float
-    glucose_lag_15m: float
-    glucose_lag_30m: float
-    glucose_lag_60m: float
-    glucose_lag_120m: float
-    glucose_roc_15m: float
-    past_velocity_15m: float
-    past_accel_15m: float
-    net_active_insulin: float
-    carb_insulin_ratio: float
+# ==========================================
+# 1. [예측용] Prediction Input (단일 데이터)
+# ==========================================
+class PredictionInput(BaseModel):
+    user_id: int
+    glucose: float        # 현재 혈당
+    carbs_in: float       # 현재 섭취량
+    timestamp: str        # 현재 시간
     
-    # --- [추가된 사용자 정보] (수학 모델용) ---
-    height: float       # 키 (cm)
-    weight: float       # 몸무게 (kg)
-    is_t2d: bool = True # 당뇨 여부 (기본값 True)
+    # 백엔드가 DB 보고 판단/조회한 값들
+    has_enough_data: bool = False 
+    weight: float = 70.0
+    height: float = 170.0
+    is_t2d: bool = True
 
-# 2. LearningRequest (학습용 데이터 리스트)
-class UpdateRequest(BaseModel):
-    dataset: List[InfoRequest]
-    
-# 3. PredictionResponse
+# ==========================================
+# 2. [학습용] Training Input (리스트 뭉치)
+# ==========================================
+
+# (1) 혈당 데이터 1줄 모양 (DB 테이블 구조 반영)
+class GlucoseEntry(BaseModel):
+    glucose_id: Optional[int] = None
+    user_id: int
+    sensor_id: Optional[int] = None
+    value: float          # ★ 핵심: 혈당 값
+    trend: Optional[str] = None
+    measured_at: str      # ★ 핵심: 측정 시간
+    # 나머지 잡다한 필드는 받아도 무시함 (Any 처리하거나 생략 가능)
+
+# (2) 식사 데이터 1줄 모양
+class EventEntry(BaseModel):
+    value: float          # ★ 핵심: 탄수화물 양
+    measured_at: str      # ★ 핵심: 섭취 시간
+
+# (3) 전체 학습 요청 메시지
+class TrainingRequest(BaseModel):
+    user_id: int
+    glucose: List[GlucoseEntry] # 혈당 배열
+    events: List[EventEntry]    # 식사 배열
+
+# ==========================================
+# 3. 응답 (Response)
+# ==========================================
 class PredictionResponse(BaseModel):
     status: str
-    message: Optional[str] = None
     method: Optional[str] = None
-    forecast: Optional[List[float]] = None
+    forecast: List[float] = []
+    message: Optional[str] = None
