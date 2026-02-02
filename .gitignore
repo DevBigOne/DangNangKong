@@ -58,3 +58,6 @@ apps/backend/dnc/local.properties
 .idea/
 .nys/
 nys/
+
+### .venv .env ###
+/venv
