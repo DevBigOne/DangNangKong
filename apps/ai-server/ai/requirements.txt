@@ -1,0 +1,20 @@
+# 1. 웹 서버 (FastAPI)
+fastapi
+uvicorn[standard]
+python-multipart  # 이미지 업로드(UploadFile) 기능을 위해 필수!
+pydantic
+
+# 2. 혈당 예측 (XGBoost & 데이터 처리)
+pandas
+numpy
+scikit-learn
+xgboost
+joblib
+matplotlib        # 그래프 그리기용 (테스트 코드에서 사용)
+
+# 3. 음식 탐지 (YOLO & ResNet)
+torch             # 딥러닝 프레임워크 (PyTorch)
+torchvision       # 이미지 변환 및 ResNet 모델
+ultralytics       # YOLO 모델
+pillow            # 이미지 처리 (PIL)
+opencv-python     # 이미지 처리 보조

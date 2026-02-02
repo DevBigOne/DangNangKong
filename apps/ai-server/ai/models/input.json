@@ -1,21 +1,30 @@
 {
-    "patient": {
-        "weight_kg": 85,
-        "height_cm": 170,
-        "sys_bg": 130,
-        "sys_bp": 145,
-        "fasting_hours": 10,
-        "trend_slope_up": 1.8,
-        "trend_slope_down": 0,
-        "is_t2d": true
-    },
-    "meal": {
-        "carbs": 70,
-        "protein": 30,
-        "fat": 15,
-        "fiber": 2,
-        "sodium": 800,
-        "meal_order": "veggie_protein_first",
-        "exercise_intensity": "low"
-    }
+  "description": "설명 (모델은 무시함)",
+  
+  // 1. 기본 측정값
+  "glucose": "현재 혈당",
+  "carbs_in": "탄수화물",
+  "insulin_in": "인슐린",
+  
+  // 2. 시간 정보 (추가됨!)
+  "hour": "시",
+  "hour_sin": "시간 주기 1",
+  "hour_cos": "시간 주기 2",
+  
+  // 3. 계산된 몸 상태
+  "COB": "남은 탄수화물",
+  "IOB": "남은 인슐린",
+  
+  // 4. 과거 혈당 시리즈 (120m 추가됨!)
+  "glucose_lag_15m": "15분 전",
+  "glucose_lag_30m": "30분 전",
+  "glucose_lag_60m": "1시간 전",
+  "glucose_lag_120m": "2시간 전", 
+  
+  // 5. 속도/가속도/지표 (roc 추가됨!)
+  "glucose_roc_15m": "혈당 변화율",
+  "past_velocity_15m": "속도",
+  "past_accel_15m": "가속도",
+  "net_active_insulin": "순수 방어력",
+  "carb_insulin_ratio": "공격 대 방어 비율"
 }
