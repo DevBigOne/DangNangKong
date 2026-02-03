@@ -9,7 +9,12 @@ import os
 # ======================================================
 # [설정] ResNet 가중치 파일 경로 (본인 경로로 수정 필수!)
 # ======================================================
-RESNET_MODEL_PATH = "models/food/new_opencv_ckpt_b84_e200.pth"
+# RESNET_MODEL_PATH = r"C:\Users\SSAFY\Desktop\S14P11C105\ai\models\new_opencv_ckpt_b84_e200.pth"
+
+# ==============================================================================
+DEFAULT_YOLO_PATH = r"C:\Users\SSAFY\\S14P11C105\apps\ai-server\ai\models\best1to40.pt"
+DEFAULT_RESNET_PATH = r"C:\Users\SSAFY\\S14P11C105\apps\ai-server\ai\models\new_opencv_ckpt_b84_e200.pth"
+
 
 class FoodDetection:
 
