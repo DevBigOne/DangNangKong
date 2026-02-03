@@ -5,13 +5,13 @@ from typing import List, Optional, Any
 # 1. [예측용] Prediction Input (단일 데이터)
 # ==========================================
 class PredictionInput(BaseModel):
-    user_id: int = 1
+    user_id: int
     glucose: float = Field(..., alias="sys_bg")       # 현재 혈당
     carbs_in: float = Field(..., alias="carbs")      # 현재 섭취량
     timestamp: str        # 현재 시간
     
     # 백엔드가 DB 보고 판단/조회한 값들
-    has_enough_data: bool = True
+    has_enough_data: bool
     weight: float = Field(..., alias="weight_kg")
     height: float = Field(..., alias="height_cm")
     is_t2d: bool
