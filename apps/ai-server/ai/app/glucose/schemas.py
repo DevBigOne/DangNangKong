@@ -47,9 +47,15 @@ class EventEntry(BaseModel):
 
 # (3) 전체 학습 요청 메시지
 class TrainingRequest(BaseModel):
-    user_id: int
+    # user_id: int
     glucose: List[GlucoseEntry] # 혈당 배열
     events: List[EventEntry]    # 식사 배열
+
+    @property
+    def user_id(self) -> int:
+        if self.glucose:
+            return self.glucose[0].user_id
+        raise ValueError("Didn't found glucose.user_id")
 
 # ==========================================
 # 3. 응답 (Response)
