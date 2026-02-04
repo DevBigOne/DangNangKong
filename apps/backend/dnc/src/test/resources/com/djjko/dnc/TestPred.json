@@ -1,0 +1,20 @@
+{
+    "carbs": 32,
+    "protein": 30,
+    "fat": 15,
+    "fiber": 2,
+    "sodium": 800,
+    "meal_order": "veggie_protein_first",
+    "exercise_intensity": "low",
+    "weight_kg": 85,
+    "height_cm": 170,
+    "sys_bg": 96,
+    "sys_bp": 145,
+    "fasting_hours": 10,
+    "trend_slope_up": 1.2,
+    "trend_slope_down": -1.1,
+    "is_t2d": true,
+    "user_id": 1,
+    "timestamp": "2026-01-22 17:21:23",
+    "has_enough_data": false
+}
