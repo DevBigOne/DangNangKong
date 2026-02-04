@@ -5,7 +5,7 @@ import numpy as np
 import xgboost as xgb
 from sklearn.multioutput import MultiOutputRegressor
 # ★ 수학 엔진은 분리된 파일에서 불러옵니다 (깔끔한 구조)
-from app.glucose.physio_engine import run_math_simulation
+from app.glucose.physio_engine import run_simulation, PatientConfig, MealExerciseInput
 
 # ---------------------------------------------------------
 # [설정] 경로 및 기준
@@ -179,15 +179,38 @@ def predict_logic(input_data):
     if not input_data.has_enough_data or not os.path.exists(model_path):
         print(f"⚠️ User {user_id}: AI 모델 없음 -> 수학 모델 실행")
         try:
+            patient = PatientConfig(
+                weight_kg = input_data.weight_kg,
+                height_cm = input_data.height_cm,
+                sys_bg = input_data.sys_bg,
+                sys_bp = input_data.sys_bp,
+                fasting_hours = input_data.fasting_hours,
+                trend_slope_up = input_data.trend_slope_up,
+                trend_slope_down = input_data.trend_slope_down,
+                is_t2d = input_data.is_t2d
+            )
+            meal = MealExerciseInput(
+                carbs = input_data.carbs,
+                protein = input_data.protein,
+                fat = input_data.fat,
+                fiber = input_data.fiber,
+                sodium = input_data.sodium,
+                meal_order = input_data.meal_order,
+                exercise_intensity = input_data.exercise_intensity
+            )
+            _, sim_results = run_simulation(patient=patient, 
+                                            meal=meal, 
+                                            current_bg=patient.sys_bg,  # current Blood Glucose
+                                            insulin_dose=0.005, # insulin dose
+                                            duration_min=120, # Duration min
+                                            slope_up_factor=patient.slope_up,
+                                            slope_down_factor=patient.slope_down)
+            glucose_only = sim_results[:, 0] 
+            glucose_forecast = glucose_only.tolist()
             return {
                 "status": "success", 
                 "method": "math_engine", 
-                # physio_engine.py 에서 불러온 함수 사용
-                "forecast": run_math_simulation(
-                    weight=input_data.weight, height=input_data.height,
-                    current_bg=input_data.glucose, carbs=input_data.carbs_in,
-                    is_t2d=input_data.is_t2d
-                )
+                "forecast": glucose_forecast
             }
         except Exception as e:
             return {"status": "error", "message": str(e)}

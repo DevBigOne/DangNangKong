@@ -6,14 +6,26 @@ from typing import List, Optional, Any
 # ==========================================
 class PredictionInput(BaseModel):
     user_id: int
-    glucose: float = Field(..., alias="sys_bg")       # 현재 혈당
-    carbs_in: float = Field(..., alias="carbs")      # 현재 섭취량
+    sys_bg: float = Field(..., alias="sys_bg")       # 현재 혈당
+    carbs: float = Field(..., alias="carbs")      # 현재 섭취량
     timestamp: str        # 현재 시간
     
     # 백엔드가 DB 보고 판단/조회한 값들
     has_enough_data: bool
-    weight: float = Field(..., alias="weight_kg")
-    height: float = Field(..., alias="height_cm")
+    weight_kg: float = Field(..., alias="weight_kg")
+    height_cm: float = Field(..., alias="height_cm")
+    is_t2d: bool
+
+    protein: float
+    fat: float
+    fiber: float
+    sodium: float
+    meal_order: str
+    exercise_intensity: str
+    sys_bp: float
+    fasting_hours: int
+    trend_slope_up: float
+    trend_slope_down: float
     is_t2d: bool
 
     model_config = ConfigDict(

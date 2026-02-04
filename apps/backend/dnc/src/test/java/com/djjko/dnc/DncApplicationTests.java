@@ -38,7 +38,7 @@ class DncApplicationTests {
             ResponseEntity<String> response = restTemplate.postForEntity(url, entity, String.class);
             
             System.out.println("Response: " + response.getStatusCode());
-            System.out.println("Body: " + response.getBody().substring(0, Math.min(response.getBody().length(), 200)) + "...");
+            System.out.println("Body: " + response.getBody());
             
         } catch (Exception e) {
             System.out.println("Error!");
